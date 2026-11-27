@@ -1,8 +1,12 @@
 const { Router } = require("express");
-const { verificarEstado } = require("../controllers/health.controller");
+const {
+  verificarEstado,
+  verificarBaseDatos,
+} = require("../controllers/health.controller");
 
 const router = Router();
 
 router.get("/", verificarEstado);
+router.get("/db", verificarBaseDatos);
 
 module.exports = router;
