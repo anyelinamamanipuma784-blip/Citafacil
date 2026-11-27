@@ -1,5 +1,6 @@
 const { Router } = require("express");
 const controller = require("../controllers/empleado.controller");
+const { autenticar, soloAdmin } = require("../middlewares/auth");
 const { validarId, validarEmpleado } = require("../middlewares/validaciones");
 
 const router = Router();
@@ -8,9 +9,16 @@ const router = Router();
 router.get("/", controller.listar);
 router.get("/:id", validarId, controller.obtener);
 
-// Solo administrador (Fase 5: aquí se agregará la protección)
-router.post("/", validarEmpleado, controller.crear);
-router.put("/:id", validarId, validarEmpleado, controller.actualizar);
-router.delete("/:id", validarId, controller.desactivar);
+// Solo administrador
+router.post("/", autenticar, soloAdmin, validarEmpleado, controller.crear);
+router.put(
+  "/:id",
+  autenticar,
+  soloAdmin,
+  validarId,
+  validarEmpleado,
+  controller.actualizar
+);
+router.delete("/:id", autenticar, soloAdmin, validarId, controller.desactivar);
 
 module.exports = router;

@@ -12,6 +12,18 @@ const config = {
     password: process.env.DB_PASSWORD || "",
     name: process.env.DB_NAME || "citafacil_db",
   },
+  jwt: {
+    secret: process.env.JWT_SECRET,
+    expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+  },
+  bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 10,
 };
+
+// Sin un secreto robusto no arrancamos: sería un hueco de seguridad
+if (!config.jwt.secret || config.jwt.secret.length < 32) {
+  throw new Error(
+    "Falta JWT_SECRET en el archivo .env (mínimo 32 caracteres)."
+  );
+}
 
 module.exports = config;
