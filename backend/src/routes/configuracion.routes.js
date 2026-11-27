@@ -1,0 +1,12 @@
+const { Router } = require("express");
+const controller = require("../controllers/configuracion.controller");
+const { validarConfiguracion } = require("../middlewares/validaciones");
+
+const router = Router();
+
+router.get("/", controller.obtener);
+
+// Solo administrador (Fase 5: aquí se agregará la protección)
+router.put("/", validarConfiguracion, controller.actualizar);
+
+module.exports = router;

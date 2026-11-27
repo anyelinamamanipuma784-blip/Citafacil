@@ -18,6 +18,13 @@ app.use((req, res) => {
 
 // Manejo general de errores
 app.use((err, req, res, next) => {
+  // JSON mal formado en el cuerpo de la petición
+  if (err.type === "entity.parse.failed") {
+    return res
+      .status(400)
+      .json({ ok: false, mensaje: "El cuerpo de la petición no es un JSON válido" });
+  }
+
   console.error(err);
   res.status(500).json({ ok: false, mensaje: "Error interno del servidor" });
 });
