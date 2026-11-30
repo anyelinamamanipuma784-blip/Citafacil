@@ -29,6 +29,14 @@ const validarId = (req, res, next) => {
   next();
 };
 
+// Solo rutas internas a imágenes (ej. /images/servicios/foto.jpg).
+// Rechaza URLs externas y rutas con ".." para evitar trampas.
+const esRutaImagen = (valor) =>
+  typeof valor === "string" &&
+  valor.length <= 255 &&
+  !valor.includes("..") &&
+  /^\/[A-Za-z0-9_\-/.]+\.(jpg|jpeg|png|webp)$/i.test(valor);
+
 const validarServicio = (req, res, next) => {
   const body = req.body || {};
   const errores = {};
@@ -44,6 +52,14 @@ const validarServicio = (req, res, next) => {
     errores.descripcion = "La descripción no puede superar 1000 caracteres";
   if (!esTexto(body.categoria, 2, 50))
     errores.categoria = "La categoría es obligatoria (2 a 50 caracteres)";
+  if (
+    body.imagen !== undefined &&
+    body.imagen !== null &&
+    body.imagen !== "" &&
+    !esRutaImagen(body.imagen)
+  )
+    errores.imagen =
+      "La imagen debe ser una ruta interna que empiece con / y termine en .jpg, .png o .webp";
   if (!esNumero(body.precio, 0, 9999.99))
     errores.precio = "El precio debe ser un número entre 0 y 9999.99";
   if (!esEntero(body.duracion, 5, 480))
@@ -57,6 +73,7 @@ const validarServicio = (req, res, next) => {
     nombre: body.nombre.trim(),
     descripcion: body.descripcion ? String(body.descripcion).trim() : null,
     categoria: body.categoria.trim(),
+    imagen: body.imagen ? String(body.imagen).trim() : null,
     precio: Number(body.precio),
     duracion: Number(body.duracion),
     estado: body.estado ?? null,

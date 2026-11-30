@@ -9,7 +9,10 @@ export function proxy(request) {
 
   if (!token) {
     const url = new URL("/login", request.url);
-    url.searchParams.set("redirect", request.nextUrl.pathname);
+    url.searchParams.set(
+      "redirect",
+      request.nextUrl.pathname + request.nextUrl.search
+    );
     return NextResponse.redirect(url);
   }
 

@@ -3,12 +3,15 @@ const asyncHandler = require("../utils/asyncHandler");
 const { verificarToken } = require("../utils/jwt");
 const { error } = require("../utils/respuestas");
 
+const extraerToken = (req) => {
+  const [tipo, token] = (req.headers.authorization || "").split(" ");
+  return tipo === "Bearer" && token ? token : null;
+};
+
 // Exige un token válido en el encabezado: Authorization: Bearer <token>
 const autenticar = asyncHandler(async (req, res, next) => {
-  const cabecera = req.headers.authorization || "";
-  const [tipo, token] = cabecera.split(" ");
-
-  if (tipo !== "Bearer" || !token) {
+  const token = extraerToken(req);
+  if (!token) {
     return error(res, 401, "Debes iniciar sesión");
   }
 
@@ -30,6 +33,28 @@ const autenticar = asyncHandler(async (req, res, next) => {
   }
 
   req.usuario = usuario;
+  next();
+});
+
+// Para rutas públicas que muestran más datos a un administrador:
+// si hay un token válido identifica al usuario; si no, sigue como visitante
+const autenticarOpcional = asyncHandler(async (req, res, next) => {
+  const token = extraerToken(req);
+
+  let payload = null;
+  if (token) {
+    try {
+      payload = verificarToken(token);
+    } catch {
+      payload = null; // token inválido o vencido: se trata como visitante
+    }
+  }
+
+  if (payload) {
+    const usuario = await Usuario.obtenerPorId(payload.id);
+    if (usuario) req.usuario = usuario;
+  }
+
   next();
 });
 
@@ -57,4 +82,10 @@ const propietarioOAdmin = (req, res, next) => {
   return error(res, 403, "No tienes permisos para acceder a este recurso");
 };
 
-module.exports = { autenticar, autorizar, soloAdmin, propietarioOAdmin };
+module.exports = {
+  autenticar,
+  autenticarOpcional,
+  autorizar,
+  soloAdmin,
+  propietarioOAdmin,
+};

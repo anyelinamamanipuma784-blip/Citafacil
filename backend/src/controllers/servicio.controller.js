@@ -2,10 +2,13 @@ const Servicio = require("../models/servicio.model");
 const asyncHandler = require("../utils/asyncHandler");
 const { exito, error } = require("../utils/respuestas");
 
+const esAdmin = (req) => req.usuario?.rol === "administrador";
+
 const listar = asyncHandler(async (req, res) => {
   const servicios = await Servicio.listar({
     categoria: req.query.categoria,
-    incluirInactivos: req.query.incluirInactivos === "true",
+    // Los servicios inactivos solo los puede ver un administrador
+    incluirInactivos: req.query.incluirInactivos === "true" && esAdmin(req),
   });
   exito(res, servicios, "Servicios obtenidos");
 });
@@ -17,7 +20,11 @@ const listarCategorias = asyncHandler(async (req, res) => {
 
 const obtener = asyncHandler(async (req, res) => {
   const servicio = await Servicio.obtenerPorId(req.params.id);
-  if (!servicio) return error(res, 404, "Servicio no encontrado");
+
+  // Para el público, un servicio inactivo no existe
+  if (!servicio || (servicio.estado !== "activo" && !esAdmin(req))) {
+    return error(res, 404, "Servicio no encontrado");
+  }
   exito(res, servicio, "Servicio obtenido");
 });
 

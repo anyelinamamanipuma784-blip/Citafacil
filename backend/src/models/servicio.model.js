@@ -1,6 +1,7 @@
 const pool = require("../config/db");
 
-const COLUMNAS = "id, nombre, descripcion, categoria, precio, duracion, estado";
+const COLUMNAS =
+  "id, nombre, descripcion, categoria, imagen, precio, duracion, estado";
 
 // MySQL devuelve DECIMAL como texto; lo convertimos a número
 const formatear = (fila) => ({ ...fila, precio: Number(fila.precio) });
@@ -37,12 +38,14 @@ const obtenerPorId = async (id) => {
 
 const crear = async (datos) => {
   const [resultado] = await pool.execute(
-    `INSERT INTO servicios (nombre, descripcion, categoria, precio, duracion, estado)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO servicios
+       (nombre, descripcion, categoria, imagen, precio, duracion, estado)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
     [
       datos.nombre,
       datos.descripcion,
       datos.categoria,
+      datos.imagen ?? null,
       datos.precio,
       datos.duracion,
       datos.estado ?? "activo",
@@ -51,19 +54,23 @@ const crear = async (datos) => {
   return obtenerPorId(resultado.insertId);
 };
 
+// COALESCE: si imagen o estado llegan como null, se conserva el valor actual
 const actualizar = async (id, datos) => {
   await pool.execute(
     `UPDATE servicios
-     SET nombre = ?, descripcion = ?, categoria = ?, precio = ?, duracion = ?,
+     SET nombre = ?, descripcion = ?, categoria = ?,
+         imagen = COALESCE(?, imagen),
+         precio = ?, duracion = ?,
          estado = COALESCE(?, estado)
      WHERE id = ?`,
     [
       datos.nombre,
       datos.descripcion,
       datos.categoria,
+      datos.imagen ?? null,
       datos.precio,
       datos.duracion,
-      datos.estado,
+      datos.estado ?? null,
       id,
     ]
   );

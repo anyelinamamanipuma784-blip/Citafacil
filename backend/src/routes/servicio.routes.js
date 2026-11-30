@@ -1,14 +1,18 @@
 const { Router } = require("express");
 const controller = require("../controllers/servicio.controller");
-const { autenticar, soloAdmin } = require("../middlewares/auth");
+const {
+  autenticar,
+  autenticarOpcional,
+  soloAdmin,
+} = require("../middlewares/auth");
 const { validarId, validarServicio } = require("../middlewares/validaciones");
 
 const router = Router();
 
-// Públicas
-router.get("/", controller.listar);
+// Públicas (un administrador con token ve además los inactivos)
+router.get("/", autenticarOpcional, controller.listar);
 router.get("/categories", controller.listarCategorias); // antes de "/:id"
-router.get("/:id", validarId, controller.obtener);
+router.get("/:id", autenticarOpcional, validarId, controller.obtener);
 
 // Solo administrador
 router.post("/", autenticar, soloAdmin, validarServicio, controller.crear);

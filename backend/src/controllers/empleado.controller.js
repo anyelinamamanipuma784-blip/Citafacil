@@ -2,16 +2,21 @@ const Empleado = require("../models/empleado.model");
 const asyncHandler = require("../utils/asyncHandler");
 const { exito, error } = require("../utils/respuestas");
 
+const esAdmin = (req) => req.usuario?.rol === "administrador";
+
 const listar = asyncHandler(async (req, res) => {
   const empleados = await Empleado.listar({
-    incluirInactivos: req.query.incluirInactivos === "true",
+    incluirInactivos: req.query.incluirInactivos === "true" && esAdmin(req),
   });
   exito(res, empleados, "Empleados obtenidos");
 });
 
 const obtener = asyncHandler(async (req, res) => {
   const empleado = await Empleado.obtenerPorId(req.params.id);
-  if (!empleado) return error(res, 404, "Empleado no encontrado");
+
+  if (!empleado || (empleado.estado !== "activo" && !esAdmin(req))) {
+    return error(res, 404, "Empleado no encontrado");
+  }
   exito(res, empleado, "Empleado obtenido");
 });
 
