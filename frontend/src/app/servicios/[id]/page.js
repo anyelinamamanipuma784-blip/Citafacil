@@ -112,7 +112,7 @@ export default async function ServicioDetallePage({ params }) {
             </h2>
             <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {relacionados.map((otro) => (
-                <ServiceCard key={otro.id} servicio={otro} />
+                <ServiceCard key={otro.id} servicio={otro} titulo="h3" />
               ))}
             </div>
           </section>

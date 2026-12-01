@@ -6,6 +6,7 @@ const BASE =
 const VARIANTES = {
   primario: "bg-dorado text-marron hover:bg-dorado-oscuro hover:text-crema",
   secundario: "border border-dorado text-marron hover:bg-beige",
+  claro: "border border-crema text-crema hover:bg-crema hover:text-marron",
   texto: "px-3 text-marron-suave hover:text-marron",
 };
 

@@ -1,40 +1,37 @@
-"use client";
+import Hero from "@/components/home/Hero";
+import AboutPreview from "@/components/home/AboutPreview";
+import FeaturedServices from "@/components/home/FeaturedServices";
+import HowItWorks from "@/components/home/HowItWorks";
+import Gallery from "@/components/home/Gallery";
+import LocationPreview from "@/components/home/LocationPreview";
+import { obtenerServicios } from "@/services/servicios";
+import { obtenerConfiguracion } from "@/services/configuracion";
 
-import { useEffect, useState } from "react";
-import { obtenerEstadoApi } from "@/services/api";
+// Toma el primer servicio de cada categoría para mostrar variedad
+function elegirDestacados(servicios, cantidad = 3) {
+  const porCategoria = new Map();
+  for (const servicio of servicios) {
+    if (!porCategoria.has(servicio.categoria)) {
+      porCategoria.set(servicio.categoria, servicio);
+    }
+  }
+  return [...porCategoria.values()].slice(0, cantidad);
+}
 
-export default function Home() {
-  const [estado, setEstado] = useState("Conectando con el servidor...");
-  const [conectado, setConectado] = useState(null);
-
-  useEffect(() => {
-    obtenerEstadoApi()
-      .then((datos) => {
-        setEstado(datos.mensaje);
-        setConectado(true);
-      })
-      .catch(() => {
-        setEstado("No se pudo conectar con el backend");
-        setConectado(false);
-      });
-  }, []);
+export default async function Home() {
+  const [servicios, configuracion] = await Promise.all([
+    obtenerServicios(),
+    obtenerConfiguracion(),
+  ]);
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-6 bg-beige px-6 text-center">
-      <h1 className="font-titulo text-5xl md:text-6xl font-semibold text-marron">
-        Maison <span className="text-dorado">Dorée</span>
-      </h1>
-      <p className="text-marron-suave">Salón de belleza · Reserva tu cita</p>
-
-      <div className="rounded-2xl bg-crema px-6 py-4 shadow-sm border border-beige-medio">
-        <p
-          className={
-            conectado === false ? "text-red-700" : "text-marron"
-          }
-        >
-          {estado}
-        </p>
-      </div>
+    <main>
+      <Hero />
+      <AboutPreview />
+      <FeaturedServices servicios={elegirDestacados(servicios)} />
+      <HowItWorks />
+      <Gallery />
+      <LocationPreview config={configuracion} />
     </main>
   );
 }

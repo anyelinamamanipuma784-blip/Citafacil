@@ -4,7 +4,7 @@ import Button from "@/components/ui/Button";
 import ServiceImage from "./ServiceImage";
 import { formatearDuracion, formatearPrecio } from "@/lib/formato";
 
-export default function ServiceCard({ servicio }) {
+export default function ServiceCard({ servicio, titulo: Titulo = "h2" }) {
   const detalle = `/servicios/${servicio.id}`;
 
   return (
@@ -26,11 +26,11 @@ export default function ServiceCard({ servicio }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
-        <h2 className="font-titulo text-2xl font-semibold text-marron">
+        <Titulo className="font-titulo text-2xl font-semibold text-marron">
           <Link href={detalle} className="hover:text-dorado-oscuro">
             {servicio.nombre}
           </Link>
-        </h2>
+        </Titulo>
 
         <p className="mt-2 line-clamp-2 text-sm text-marron-suave">
           {servicio.descripcion}
