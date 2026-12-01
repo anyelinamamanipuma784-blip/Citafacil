@@ -20,11 +20,16 @@ export async function borrarToken() {
   almacen.delete(COOKIE_TOKEN);
 }
 
+// Token de la cookie, para llamar al backend desde el servidor de Next.js
+export async function obtenerTokenSesion() {
+  const almacen = await cookies();
+  return almacen.get(COOKIE_TOKEN)?.value ?? null;
+}
+
 // Devuelve el usuario si la cookie tiene un token válido; si no, null.
 // "cache" evita llamar al backend varias veces dentro de una misma petición.
 export const obtenerUsuario = cache(async () => {
-  const almacen = await cookies();
-  const token = almacen.get(COOKIE_TOKEN)?.value;
+  const token = await obtenerTokenSesion();
   if (!token) return null;
 
   const { status, data } = await llamarBackend("/auth/profile", { token });
@@ -43,8 +48,8 @@ export async function requerirSesion(destino = "/") {
 }
 
 // Para páginas que exigen rol administrador
-export async function requerirAdmin() {
-  const usuario = await requerirSesion("/admin");
+export async function requerirAdmin(destino = "/admin") {
+  const usuario = await requerirSesion(destino);
   if (usuario.rol !== "administrador") {
     redirect("/");
   }

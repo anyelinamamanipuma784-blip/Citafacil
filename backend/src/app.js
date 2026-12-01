@@ -3,11 +3,22 @@ const express = require("express");
 const cors = require("cors");
 const config = require("./config/env");
 const routes = require("./routes");
+const { RUTA_SUBIDAS } = require("./utils/archivos");
 
 const app = express();
 
 app.use(cors({ origin: config.frontendUrl }));
 app.use(express.json());
+
+// Imágenes subidas por la administradora, accesibles en /uploads/...
+app.use(
+  "/uploads",
+  express.static(RUTA_SUBIDAS, {
+    index: false,
+    maxAge: "7d",
+    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+  })
+);
 
 app.use("/api", routes);
 

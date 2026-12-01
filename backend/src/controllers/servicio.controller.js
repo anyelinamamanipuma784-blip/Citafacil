@@ -1,5 +1,6 @@
 const Servicio = require("../models/servicio.model");
 const asyncHandler = require("../utils/asyncHandler");
+const { eliminarImagenSubida } = require("../utils/archivos");
 const { exito, error } = require("../utils/respuestas");
 
 const esAdmin = (req) => req.usuario?.rol === "administrador";
@@ -38,6 +39,12 @@ const actualizar = asyncHandler(async (req, res) => {
   if (!existente) return error(res, 404, "Servicio no encontrado");
 
   const servicio = await Servicio.actualizar(req.params.id, req.body);
+
+  // Si cambió la foto, borramos la anterior del disco
+  if (existente.imagen && existente.imagen !== servicio.imagen) {
+    await eliminarImagenSubida(existente.imagen);
+  }
+
   exito(res, servicio, "Servicio actualizado correctamente");
 });
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 
-// Imagen optimizada con next/image. Si el archivo no existe:
+// Imagen con next/image. Si el archivo no existe:
 //  - conInicial=true  -> recuadro beige con la inicial del texto alternativo
 //  - conInicial=false -> no muestra nada (el contenedor debe tener su propio fondo)
 export default function Foto({
@@ -45,6 +45,7 @@ export default function Foto({
       fill
       sizes={sizes}
       priority={priority}
+      unoptimized={src.startsWith("/uploads/")}
       onError={() => setFallo(true)}
       className={`object-cover ${className}`}
     />

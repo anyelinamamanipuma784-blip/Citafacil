@@ -1,3 +1,4 @@
+import Button from "@/components/ui/Button";
 import { requerirAdmin } from "@/lib/sesion";
 
 export const metadata = {
@@ -16,8 +17,11 @@ export default async function AdminPage() {
         </h1>
         <p className="mt-4 text-marron-suave">
           Bienvenida, {admin.nombre}. Aquí irán el dashboard, las citas, los
-          servicios y los empleados.
+          empleados y los clientes.
         </p>
+        <Button href="/admin/servicios" className="mt-6">
+          Gestionar servicios
+        </Button>
       </div>
     </main>
   );
