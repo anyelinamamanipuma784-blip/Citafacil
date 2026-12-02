@@ -8,6 +8,7 @@ const empleadoRoutes = require("./empleado.routes");
 const horarioRoutes = require("./horario.routes");
 const configuracionRoutes = require("./configuracion.routes");
 const subidaRoutes = require("./subida.routes");
+const reservaRoutes = require("./reserva.routes");
 
 const router = Router();
 
@@ -19,5 +20,6 @@ router.use("/employees", empleadoRoutes);
 router.use("/schedules", horarioRoutes);
 router.use("/settings", configuracionRoutes);
 router.use("/uploads", subidaRoutes);
+router.use("/appointments", reservaRoutes);
 
 module.exports = router;
