@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const bcrypt = require("bcrypt");
 const config = require("../config/env");
 const Usuario = require("../models/usuario.model");
@@ -66,4 +67,50 @@ const profile = (req, res) => {
   exito(res, req.usuario, "Perfil obtenido");
 };
 
-module.exports = { register, login, profile };
+// Inicio de sesión con Google. Solo lo llama el servidor de Next.js, después de
+// que Google verificó el correo (la ruta está protegida con soloInterno).
+const google = asyncHandler(async (req, res) => {
+  const { correo, nombre, apellido } = req.body;
+
+  let usuario = await Usuario.buscarPorCorreo(correo);
+  let creado = false;
+
+  if (!usuario) {
+    // Contraseña aleatoria que nadie conoce: esta cuenta entra solo con Google
+    const hash = await bcrypt.hash(
+      crypto.randomBytes(32).toString("hex"),
+      config.bcryptRounds
+    );
+
+    try {
+      usuario = await Usuario.crear({
+        nombre,
+        apellido,
+        correo,
+        telefono: null,
+        password: hash,
+        rol: "cliente", // las cuentas nuevas siempre son de cliente
+      });
+      creado = true;
+    } catch (err) {
+      // Dos inicios simultáneos con el mismo correo
+      if (err.code === "ER_DUP_ENTRY") {
+        usuario = await Usuario.buscarPorCorreo(correo);
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  const { password: _hash, ...usuarioPublico } = usuario;
+  const token = generarToken(usuarioPublico);
+
+  exito(
+    res,
+    { token, usuario: usuarioPublico },
+    creado ? "Cuenta creada con Google" : "Inicio de sesión con Google",
+    creado ? 201 : 200
+  );
+});
+
+module.exports = { register, login, profile, google };

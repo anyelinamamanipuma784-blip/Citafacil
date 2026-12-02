@@ -9,6 +9,7 @@ import Alert from "@/components/ui/Alert";
 import { useAuth } from "@/hooks/useAuth";
 import { validarRegistro } from "@/lib/validaciones";
 import { rutaSegura } from "@/lib/rutas";
+import GoogleAuth from "./GoogleAuth";
 
 const INICIAL = {
   nombre: "",
@@ -67,7 +68,7 @@ export default function RegisterForm({ destino }) {
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {errorGeneral && <Alert>{errorGeneral}</Alert>}
-
+      <GoogleAuth destino={destino} texto="Registrarme con Google" />
       <div className="grid gap-5 sm:grid-cols-2">
         <Input
           id="nombre"

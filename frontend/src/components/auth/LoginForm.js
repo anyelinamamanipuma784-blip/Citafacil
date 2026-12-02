@@ -9,6 +9,7 @@ import Alert from "@/components/ui/Alert";
 import { useAuth } from "@/hooks/useAuth";
 import { validarLogin } from "@/lib/validaciones";
 import { rutaSegura } from "@/lib/rutas";
+import GoogleAuth from "./GoogleAuth";
 
 export default function LoginForm({ destino }) {
   const router = useRouter();
@@ -54,7 +55,7 @@ export default function LoginForm({ destino }) {
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
       {errorGeneral && <Alert>{errorGeneral}</Alert>}
-
+      <GoogleAuth destino={destino} texto="Iniciar sesión con Google" />
       <Input
         id="correo"
         name="correo"

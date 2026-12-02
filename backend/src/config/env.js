@@ -17,6 +17,8 @@ const config = {
     expiresIn: process.env.JWT_EXPIRES_IN || "1d",
   },
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 10,
+  // Secreto compartido entre el servidor de Next.js y este backend
+  internalSecret: process.env.INTERNAL_API_SECRET,
 };
 
 // Sin un secreto robusto no arrancamos: sería un hueco de seguridad

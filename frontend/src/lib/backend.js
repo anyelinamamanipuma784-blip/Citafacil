@@ -4,9 +4,9 @@ const API_URL = process.env.API_URL || "http://localhost:4000/api";
 
 export async function llamarBackend(
   ruta,
-  { method = "GET", body, token } = {}
+  { method = "GET", body, token, headers: extra } = {}
 ) {
-  const headers = {};
+  const headers = { ...extra };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
