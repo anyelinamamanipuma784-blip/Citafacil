@@ -7,6 +7,10 @@ const ENLACES = [
   { href: "/admin", texto: "Resumen" },
   { href: "/admin/citas", texto: "Citas" },
   { href: "/admin/servicios", texto: "Servicios" },
+  { href: "/admin/empleados", texto: "Empleados" },
+  { href: "/admin/horarios", texto: "Horarios" },
+  { href: "/admin/clientes", texto: "Clientes" },
+  { href: "/admin/configuracion", texto: "Configuración" },
 ];
 
 export default function AdminNav() {

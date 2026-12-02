@@ -42,9 +42,14 @@ export function AuthProvider({ children }) {
     setUsuario(null);
   }, []);
 
+  // Vuelve a leer los datos del usuario (por ejemplo, tras editar el perfil)
+  const refrescar = useCallback(async () => {
+    setUsuario(await authService.obtenerSesion());
+  }, []);
+
   const valor = useMemo(
-    () => ({ usuario, cargando, login, registrar, logout }),
-    [usuario, cargando, login, registrar, logout]
+    () => ({ usuario, cargando, login, registrar, logout, refrescar }),
+    [usuario, cargando, login, registrar, logout, refrescar]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
