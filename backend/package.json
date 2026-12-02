@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "crear-admin": "node src/utils/crearAdmin.js"
+    "crear-admin": "node src/utils/crearAdmin.js",
+    "importar-sql": "node src/utils/importarSql.js"
   },
   "keywords": [],
   "author": "",

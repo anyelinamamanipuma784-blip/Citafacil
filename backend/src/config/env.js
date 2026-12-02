@@ -11,6 +11,8 @@ const config = {
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",
     name: process.env.DB_NAME || "citafacil_db",
+    // En la nube (TiDB) la conexión debe ir cifrada con TLS
+    ssl: process.env.DB_SSL === "true",
   },
   jwt: {
     secret: process.env.JWT_SECRET,

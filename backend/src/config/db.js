@@ -14,6 +14,10 @@ const pool = mysql.createPool({
   // Devuelve DATE y TIME como texto ("2026-12-01") para evitar
   // desfases de zona horaria al manejar fechas de reservas
   dateStrings: true,
+  // Conexión cifrada cuando la base está en la nube (DB_SSL=true)
+  ssl: config.db.ssl
+    ? { minVersion: "TLSv1.2", rejectUnauthorized: true }
+    : undefined,
 });
 
 module.exports = pool;
